@@ -16,13 +16,24 @@ jobs:
       - uses: actions/checkout@v4
       - name: Tap this checkout
         run: |
-          brew update-reset >/dev/null 2>&1 || true
           brew tap fatwang2/tap "$GITHUB_WORKSPACE"
+          brew trust --cask fatwang2/tap/pulse-ticker
       - name: Style and audit
         run: |
-          brew style fatwang2/tap
+          brew style --cask fatwang2/tap/pulse-ticker
           brew audit --cask --strict --online fatwang2/tap/pulse-ticker
       - name: Install and uninstall
+        run: |
+          brew install --cask fatwang2/tap/pulse-ticker
+          test -d /Applications/Pulse.app
+          brew uninstall --cask fatwang2/tap/pulse-ticker
+
+  # What a user does: one command from the README, nothing tapped or trusted yet.
+  readme-install:
+    if: github.event_name != 'pull_request'
+    runs-on: macos-latest
+    steps:
+      - name: Install with the README command
         run: |
           brew install --cask fatwang2/tap/pulse-ticker
           test -d /Applications/Pulse.app

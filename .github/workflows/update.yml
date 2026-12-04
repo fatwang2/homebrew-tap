@@ -25,7 +25,8 @@ jobs:
         run: |
           brew tap fatwang2/tap "$GITHUB_WORKSPACE"
           cp Casks/pulse-ticker.rb "$(brew --repository fatwang2/tap)/Casks/pulse-ticker.rb"
-          brew style fatwang2/tap
+          brew trust --cask fatwang2/tap/pulse-ticker
+          brew style --cask fatwang2/tap/pulse-ticker
           brew audit --cask --strict --online fatwang2/tap/pulse-ticker
           brew install --cask fatwang2/tap/pulse-ticker
           brew uninstall --cask fatwang2/tap/pulse-ticker
