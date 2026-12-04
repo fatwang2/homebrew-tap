@@ -1,0 +1,38 @@
+name: Update Pulse
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check for a new release
+        id: bump
+        run: echo "version=$(scripts/bump-pulse-ticker.sh)" >> "$GITHUB_OUTPUT"
+      - name: Verify the updated cask
+        if: steps.bump.outputs.version != ''
+        run: |
+          brew tap fatwang2/tap "$GITHUB_WORKSPACE"
+          cp Casks/pulse-ticker.rb "$(brew --repository fatwang2/tap)/Casks/pulse-ticker.rb"
+          brew style fatwang2/tap
+          brew audit --cask --strict --online fatwang2/tap/pulse-ticker
+          brew install --cask fatwang2/tap/pulse-ticker
+          brew uninstall --cask fatwang2/tap/pulse-ticker
+      - name: Commit
+        if: steps.bump.outputs.version != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "pulse-ticker ${{ steps.bump.outputs.version }}"
+          git push

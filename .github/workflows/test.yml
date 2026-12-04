@@ -1,0 +1,29 @@
+name: Test casks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tap this checkout
+        run: |
+          brew update-reset >/dev/null 2>&1 || true
+          brew tap fatwang2/tap "$GITHUB_WORKSPACE"
+      - name: Style and audit
+        run: |
+          brew style fatwang2/tap
+          brew audit --cask --strict --online fatwang2/tap/pulse-ticker
+      - name: Install and uninstall
+        run: |
+          brew install --cask fatwang2/tap/pulse-ticker
+          test -d /Applications/Pulse.app
+          brew uninstall --cask fatwang2/tap/pulse-ticker
