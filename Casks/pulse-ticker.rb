@@ -1,6 +1,6 @@
 cask "pulse-ticker" do
-  version "0.19.0"
-  sha256 "d8b2e3ed43e567932f2d2829332b6d8584511589d910bbe992c267aedc4bb659"
+  version "0.19.1"
+  sha256 "c0492ff858b0e51fc929b45406b58bb4c66883e866558eaa434c4f8dceafb944"
 
   url "https://www.pulseticker.app/download?version=#{version}"
   name "Pulse"
